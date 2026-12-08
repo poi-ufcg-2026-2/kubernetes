@@ -6,6 +6,10 @@
    RPS      taxa (req/s) que satura 1 pod, medida na calibração
    MODO     teste (padrão) | calibracao
    CAL_MAX  taxa máxima da calibração (padrão 200)
+   CONEXAO  reuso (padrão) | nova. "nova" abre uma conexão TCP por requisição. O Service
+            do Kubernetes escolhe o pod por conexão; com conexões reaproveitadas, as que
+            foram abertas antes de o HPA criar réplicas continuam presas ao primeiro pod.
+   PICO     fração do RPS na fase alta (padrão 1.3; use 1.5 para ficar bem acima do joelho)
 
  MODO=teste: fases baixa (30% de RPS), média (70%), alta (130%) e volta à baixa
  (para observar o scale-down). Total: 19 min.
@@ -48,6 +52,8 @@ const URL = __ENV.URL;
 const RPS = Number(__ENV.RPS || 50);
 const MODO = __ENV.MODO || 'teste';
 const CAL_MAX = Number(__ENV.CAL_MAX || 200);
+const CONEXAO = __ENV.CONEXAO || 'reuso';
+const PICO = Number(__ENV.PICO || 1.3);
 const REQS = PRESETS[APP];
 
 if (!URL || !REQS) {
@@ -58,7 +64,7 @@ if (!URL || !REQS) {
 const FASES = [
   ['1m', 0.3], ['3m', 0.3],   // baixa
   ['1m', 0.7], ['3m', 0.7],   // média
-  ['1m', 1.3], ['4m', 1.3],   // alta (acima da capacidade de 1 pod)
+  ['1m', PICO], ['4m', PICO], // alta (acima da capacidade de 1 pod)
   ['1m', 0.3], ['5m', 0.3],   // volta à baixa
 ];
 
@@ -87,6 +93,7 @@ export const options = {
   },
   summaryTrendStats: ['avg', 'p(50)', 'p(95)', 'p(99)', 'max'],
   discardResponseBodies: true,
+  noConnectionReuse: CONEXAO === 'nova',
 };
 
 export default function () {

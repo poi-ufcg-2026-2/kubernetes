@@ -17,8 +17,11 @@ spec:
     containerPolicies:
       - containerName: "*"
         controlledResources: ["cpu", "memory"]
+        # Piso de CPU = 2x o request do Deployment (100m). Em testes curtos, o VPA tem
+        # pouco histórico, o limite inferior da recomendação fica muito baixo e o pod nunca
+        # sai da faixa aceitável; o piso faz o VPA aplicar a recomendação durante o teste.
         minAllowed:
-          cpu: 100m
+          cpu: 200m
           memory: 64Mi
         maxAllowed:
           cpu: "1"
