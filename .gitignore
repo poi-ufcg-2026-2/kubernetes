@@ -34,4 +34,4 @@ kubeconfig
 Thumbs.db
 
 # Saida bruta do k6 (arquivos grandes)
-resultados/*.k6.csv
+resultados/**/*.k6.csv
