@@ -89,12 +89,38 @@ spec:
           image: csabrina/ramdex-api:1.0
           ports:
             - containerPort: 8080
+          env:
+            # Heap proporcional ao limite de memoria (60%, como na Atividade 2), em vez
+            # do -Xmx512m fixo da imagem: assim o heap acompanha o limite definido pelo VPA.
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=60 -XX:+UseG1GC -Xlog:gc*:file=/logs/gc.log:time,uptime,level,tags:filecount=5,filesize=10m"
           resources:
             requests:
               cpu: 250m
               memory: 600Mi
+            # Limite de 1 vCPU (como a CPU-bound): no no unico, um pod sem limite
+            # ocuparia os 4 vCPUs e as replicas do HPA nao somariam capacidade.
             limits:
+              cpu: "1"
               memory: 800Mi
+          # O indice fica so na memoria do pod: cada pod novo (replica do HPA ou
+          # pod recriado pelo VPA) iniciaria vazio. O hook carrega o mesmo corpus
+          # sintetico (seed 42) em todos os pods, mantendo as replicas identicas.
+          # A sonda de prontidao so comeca depois que o hook termina.
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - |
+                    for i in $(seq 1 60); do
+                      curl -sf -X POST -H 'Content-Type: application/json' \
+                        -d '{"docs":20000,"wordsPerDoc":200,"vocabSize":50000,"seed":42}' \
+                        http://localhost:8080/generate > /logs/poststart.log 2>&1 && exit 0
+                      sleep 1
+                    done
+                    exit 0
           readinessProbe:
             tcpSocket:
               port: 8080
