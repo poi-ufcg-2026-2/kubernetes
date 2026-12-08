@@ -1,0 +1,113 @@
+### 2026-12-08T18:35:22+00:00
+### pods
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+memory-bound-56967f767c-glbtn   1/1     Running   0          18m   10.244.0.20   minikube   <none>           <none>
+memory-bound-56967f767c-s56w7   1/1     Running   0          21m   10.244.0.18   minikube   <none>           <none>
+### recursos
+memory-bound-56967f767c-glbtn  {"limits":{"cpu":"1","memory":"800Mi"},"requests":{"cpu":"250m","memory":"600Mi"}}
+memory-bound-56967f767c-s56w7  {"limits":{"cpu":"1","memory":"800Mi"},"requests":{"cpu":"250m","memory":"600Mi"}}
+### hpa
+Name:                                                  memory-bound-hpa
+Namespace:                                             default
+Labels:                                                <none>
+Annotations:                                           <none>
+CreationTimestamp:                                     Tue, 08 Dec 2026 18:14:21 +0000
+Reference:                                             Deployment/memory-bound
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  38% (96m) / 50%
+Min replicas:                                          1
+Max replicas:                                          4
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+      - Type: Pods     Value: 2    Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+  ScaledToZero    False   NotScaledToZero     the HPA controller did not scale the workload to zero
+Events:
+  Type     Reason                        Age                  From                       Message
+  ----     ------                        ----                 ----                       -------
+  Warning  FailedGetResourceMetric       21m                  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  20m                  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedGetResourceMetric       19m (x4 over 20m)    horizontal-pod-autoscaler  failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Warning  FailedComputeMetricsReplicas  19m (x4 over 20m)    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+  Normal   SuccessfulRescale             18m                  horizontal-pod-autoscaler  New size: 3; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             13m                  horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+  Normal   SuccessfulRescale             3m51s                horizontal-pod-autoscaler  New size: 3; reason: All metrics below target
+  Normal   SuccessfulRescale             3m19s (x2 over 15m)  horizontal-pod-autoscaler  New size: 2; reason: All metrics below target
+### vpa
+Error from server (NotFound): verticalpodautoscalers.autoscaling.k8s.io "memory-bound-vpa" not found
+### eventos
+40m         Normal    Pulled                         pod/memory-bound-65b88bd9d8-h8h5n          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+40m         Normal    Started                        pod/memory-bound-65b88bd9d8-h8h5n          Container started
+40m         Normal    Created                        pod/memory-bound-65b88bd9d8-h8h5n          Container created
+25m         Normal    SuccessfulRescale              horizontalpodautoscaler/memory-bound-hpa   New size: 2; reason: All metrics below target
+25m         Normal    Killing                        pod/memory-bound-65b88bd9d8-h8h5n          Stopping container memory-bound
+25m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled down replica set memory-bound-65b88bd9d8 from 3 to 2
+25m         Normal    SuccessfulDelete               replicaset/memory-bound-65b88bd9d8         Deleted pod: memory-bound-65b88bd9d8-h8h5n
+21m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled down replica set memory-bound-65b88bd9d8 from 2 to 1
+21m         Normal    SuccessfulDelete               replicaset/memory-bound-65b88bd9d8         Deleted pod: memory-bound-65b88bd9d8-ljg44
+21m         Normal    Killing                        pod/memory-bound-65b88bd9d8-ljg44          Stopping container memory-bound
+21m         Warning   Unhealthy                      pod/memory-bound-65b88bd9d8-ljg44          Readiness probe failed: dial tcp 10.244.0.16:8080: connect: connection refused
+21m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled up replica set memory-bound-56967f767c from 0 to 1
+21m         Normal    SuccessfulCreate               replicaset/memory-bound-56967f767c         Created pod: memory-bound-56967f767c-s56w7
+21m         Normal    Scheduled                      pod/memory-bound-56967f767c-s56w7          Successfully assigned default/memory-bound-56967f767c-s56w7 to minikube
+21m         Normal    Pulled                         pod/memory-bound-56967f767c-s56w7          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+21m         Normal    Created                        pod/memory-bound-56967f767c-s56w7          Container created
+21m         Normal    Started                        pod/memory-bound-56967f767c-s56w7          Container started
+21m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled down replica set memory-bound-65b88bd9d8 from 1 to 0
+21m         Normal    SuccessfulDelete               replicaset/memory-bound-65b88bd9d8         Deleted pod: memory-bound-65b88bd9d8-6zmb8
+21m         Normal    Killing                        pod/memory-bound-65b88bd9d8-6zmb8          Stopping container memory-bound
+21m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/memory-bound-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/memory-bound-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+19m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/memory-bound-hpa   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+19m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/memory-bound-hpa   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+18m         Normal    SuccessfulCreate               replicaset/memory-bound-56967f767c         Created pod: memory-bound-56967f767c-q9hkn
+18m         Normal    Scheduled                      pod/memory-bound-56967f767c-q9hkn          Successfully assigned default/memory-bound-56967f767c-q9hkn to minikube
+18m         Normal    SuccessfulRescale              horizontalpodautoscaler/memory-bound-hpa   New size: 3; reason: cpu resource utilization (percentage of request) above target
+18m         Normal    Scheduled                      pod/memory-bound-56967f767c-glbtn          Successfully assigned default/memory-bound-56967f767c-glbtn to minikube
+18m         Normal    SuccessfulCreate               replicaset/memory-bound-56967f767c         Created pod: memory-bound-56967f767c-glbtn
+18m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled up replica set memory-bound-56967f767c from 1 to 3
+18m         Normal    Created                        pod/memory-bound-56967f767c-q9hkn          Container created
+18m         Normal    Created                        pod/memory-bound-56967f767c-glbtn          Container created
+18m         Normal    Pulled                         pod/memory-bound-56967f767c-q9hkn          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+18m         Normal    Started                        pod/memory-bound-56967f767c-q9hkn          Container started
+18m         Normal    Started                        pod/memory-bound-56967f767c-glbtn          Container started
+18m         Normal    Pulled                         pod/memory-bound-56967f767c-glbtn          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+15m         Normal    SuccessfulDelete               replicaset/memory-bound-56967f767c         Deleted pod: memory-bound-56967f767c-q9hkn
+15m         Normal    Killing                        pod/memory-bound-56967f767c-q9hkn          Stopping container memory-bound
+13m         Normal    SuccessfulCreate               replicaset/memory-bound-56967f767c         Created pod: memory-bound-56967f767c-mzkv7
+13m         Normal    SuccessfulCreate               replicaset/memory-bound-56967f767c         Created pod: memory-bound-56967f767c-ltv6t
+13m         Normal    Scheduled                      pod/memory-bound-56967f767c-ltv6t          Successfully assigned default/memory-bound-56967f767c-ltv6t to minikube
+13m         Normal    SuccessfulRescale              horizontalpodautoscaler/memory-bound-hpa   New size: 4; reason: cpu resource utilization (percentage of request) above target
+13m         Normal    Scheduled                      pod/memory-bound-56967f767c-mzkv7          Successfully assigned default/memory-bound-56967f767c-mzkv7 to minikube
+13m         Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled up replica set memory-bound-56967f767c from 2 to 4
+13m         Normal    Pulled                         pod/memory-bound-56967f767c-ltv6t          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+13m         Normal    Started                        pod/memory-bound-56967f767c-ltv6t          Container started
+13m         Normal    Created                        pod/memory-bound-56967f767c-mzkv7          Container created
+13m         Normal    Started                        pod/memory-bound-56967f767c-mzkv7          Container started
+13m         Normal    Pulled                         pod/memory-bound-56967f767c-mzkv7          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+13m         Normal    Created                        pod/memory-bound-56967f767c-ltv6t          Container created
+3m51s       Normal    SuccessfulRescale              horizontalpodautoscaler/memory-bound-hpa   New size: 3; reason: All metrics below target
+3m50s       Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled down replica set memory-bound-56967f767c from 4 to 3
+3m49s       Normal    Killing                        pod/memory-bound-56967f767c-mzkv7          Stopping container memory-bound
+3m49s       Normal    SuccessfulDelete               replicaset/memory-bound-56967f767c         Deleted pod: memory-bound-56967f767c-mzkv7
+3m46s       Warning   Unhealthy                      pod/memory-bound-56967f767c-mzkv7          Readiness probe failed: dial tcp 10.244.0.21:8080: connect: connection refused
+3m19s       Normal    SuccessfulRescale              horizontalpodautoscaler/memory-bound-hpa   New size: 2; reason: All metrics below target
+3m18s       Normal    SuccessfulDelete               replicaset/memory-bound-56967f767c         Deleted pod: memory-bound-56967f767c-ltv6t
+3m18s       Normal    Killing                        pod/memory-bound-56967f767c-ltv6t          Stopping container memory-bound
+3m18s       Normal    ScalingReplicaSet              deployment/memory-bound                    Scaled down replica set memory-bound-56967f767c from 3 to 2
+3m17s       Warning   Unhealthy                      pod/memory-bound-56967f767c-ltv6t          Readiness probe failed: dial tcp 10.244.0.22:8080: connect: connection refused
