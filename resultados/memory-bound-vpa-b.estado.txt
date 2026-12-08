@@ -1,0 +1,84 @@
+### 2026-12-08T19:33:52+00:00
+### pods
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+memory-bound-85d68cc456-rn6bg   1/1     Running   0          21m   10.244.0.24   minikube   <none>           <none>
+### recursos
+memory-bound-85d68cc456-rn6bg  {"limits":{"cpu":"1","memory":"800Mi"},"requests":{"cpu":"250m","memory":"600Mi"}}
+### hpa
+Error from server (NotFound): horizontalpodautoscalers.autoscaling "memory-bound-hpa" not found
+### vpa
+Name:         memory-bound-vpa
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
+API Version:  autoscaling.k8s.io/v1
+Kind:         VerticalPodAutoscaler
+Metadata:
+  Creation Timestamp:  2026-12-08T19:12:24Z
+  Generation:          1
+  Resource Version:    953342
+  UID:                 22882491-6449-4c68-9eb7-fca8abde0941
+Spec:
+  Resource Policy:
+    Container Policies:
+      Container Name:  *
+      Controlled Resources:
+        cpu
+        memory
+      Max Allowed:
+        Cpu:     1
+        Memory:  1Gi
+      Min Allowed:
+        Cpu:     100m
+        Memory:  512Mi
+  Target Ref:
+    API Version:  apps/v1
+    Kind:         Deployment
+    Name:         memory-bound
+  Update Policy:
+    Min Replicas:  1
+    Update Mode:   InPlaceOrRecreate
+Status:
+  Conditions:
+    Last Transition Time:  2026-12-08T19:12:43Z
+    Status:                True
+    Type:                  RecommendationProvided
+  Observed Generation:     1
+  Recommendation:
+    Container Recommendations:
+      Container Name:  memory-bound
+      Lower Bound:
+        Cpu:     124m
+        Memory:  620895358
+      Target:
+        Cpu:     864m
+        Memory:  671629701
+      Uncapped Target:
+        Cpu:     864m
+        Memory:  671629701
+      Upper Bound:
+        Cpu:     1
+        Memory:  1Gi
+Events:          <none>
+### eventos
+57m         Normal   Killing             pod/memory-bound-56967f767c-glbtn          Stopping container memory-bound
+57m         Normal   SuccessfulDelete    replicaset/memory-bound-56967f767c         Deleted pod: memory-bound-56967f767c-glbtn
+57m         Normal   ScalingReplicaSet   deployment/memory-bound                    Scaled down replica set memory-bound-56967f767c from 2 to 1
+57m         Normal   SuccessfulRescale   horizontalpodautoscaler/memory-bound-hpa   New size: 1; reason: All metrics below target
+49m         Normal   Scheduled           pod/memory-bound-6c697788c7-bmvp5          Successfully assigned default/memory-bound-6c697788c7-bmvp5 to minikube
+49m         Normal   SuccessfulCreate    replicaset/memory-bound-6c697788c7         Created pod: memory-bound-6c697788c7-bmvp5
+49m         Normal   Pulled              pod/memory-bound-6c697788c7-bmvp5          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+49m         Normal   Created             pod/memory-bound-6c697788c7-bmvp5          Container created
+49m         Normal   Started             pod/memory-bound-6c697788c7-bmvp5          Container started
+49m         Normal   Killing             pod/memory-bound-56967f767c-s56w7          Stopping container memory-bound
+49m         Normal   SuccessfulDelete    replicaset/memory-bound-56967f767c         Deleted pod: memory-bound-56967f767c-s56w7
+49m         Normal   ScalingReplicaSet   deployment/memory-bound                    (combined from similar events): Scaled down replica set memory-bound-56967f767c from 1 to 0
+21m         Normal   SuccessfulCreate    replicaset/memory-bound-85d68cc456         Created pod: memory-bound-85d68cc456-rn6bg
+21m         Normal   Scheduled           pod/memory-bound-85d68cc456-rn6bg          Successfully assigned default/memory-bound-85d68cc456-rn6bg to minikube
+21m         Normal   ScalingReplicaSet   deployment/memory-bound                    Scaled up replica set memory-bound-85d68cc456 from 0 to 1
+21m         Normal   Created             pod/memory-bound-85d68cc456-rn6bg          Container created
+21m         Normal   Started             pod/memory-bound-85d68cc456-rn6bg          Container started
+21m         Normal   Pulled              pod/memory-bound-85d68cc456-rn6bg          Container image "csabrina/ramdex-api:1.0" already present on machine and can be accessed by the pod
+21m         Normal   SuccessfulDelete    replicaset/memory-bound-6c697788c7         Deleted pod: memory-bound-6c697788c7-bmvp5
+21m         Normal   Killing             pod/memory-bound-6c697788c7-bmvp5          Stopping container memory-bound
+21m         Normal   ScalingReplicaSet   deployment/memory-bound                    Scaled down replica set memory-bound-6c697788c7 from 1 to 0
