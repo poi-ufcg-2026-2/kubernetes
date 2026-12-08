@@ -1,0 +1,21 @@
+# HPA-A (io-bound): política conservadora.
+# Alvo de 70% de CPU (em relação ao request), 1 a 3 réplicas e comportamento padrão
+# do Kubernetes (scale-up imediato; scale-down só após 300 s de estabilização).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: io-bound-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: io-bound
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

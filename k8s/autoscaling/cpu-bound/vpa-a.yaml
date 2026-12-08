@@ -1,0 +1,27 @@
+# VPA-A (cpu-bound): modo Recreate com limites amplos.
+# Quando o request atual sai da faixa recomendada, o updater despeja o pod e o
+# admission controller recria-o com os novos requests/limits (proporção mantida).
+# minReplicas: 1 é necessário porque o updater, por padrão, só despeja pods de
+# workloads com 2 ou mais réplicas.
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: cpu-bound-vpa
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cpu-bound
+  updatePolicy:
+    updateMode: Recreate
+    minReplicas: 1
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledResources: ["cpu", "memory"]
+        minAllowed:
+          cpu: 100m
+          memory: 128Mi
+        maxAllowed:
+          cpu: "2"
+          memory: 2Gi

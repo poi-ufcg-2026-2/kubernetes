@@ -32,3 +32,6 @@ kubeconfig
 # Arquivos do sistema operacional
 .DS_Store
 Thumbs.db
+
+# Saida bruta do k6 (arquivos grandes)
+resultados/*.k6.csv
