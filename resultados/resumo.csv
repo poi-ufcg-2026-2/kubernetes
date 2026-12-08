@@ -1,0 +1,5 @@
+app,cenario,fase,vazao_rps,lat_media_ms,lat_p95_ms,lat_p99_ms,erro_pct,replicas_media,replicas_max,cpu_m_media,mem_mi_media,cpu_request_fim,mem_request_fim
+memory-bound,baseline,baixa,30.0,27.8,44.5,71.7,0.0,1.0,1,265.0,507.0,250m,600Mi
+memory-bound,baseline,media,70.0,30.5,68.6,106.4,0.0,1.0,1,517.0,525.0,250m,600Mi
+memory-bound,baseline,alta,129.2,386.4,988.0,1285.3,0.0,1.0,1,907.0,532.0,250m,600Mi
+memory-bound,baseline,volta,30.0,25.6,40.4,56.9,0.0,1.0,1,359.0,532.0,250m,600Mi
