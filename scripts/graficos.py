@@ -181,7 +181,7 @@ def main():
     pasta, app, cenario = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     t0, dur, fal = ler_k6(pasta / f"{app}-{cenario}.k6.csv")
     col = ler_coleta(pasta / f"{app}-{cenario}.coleta.csv", t0)
-    calibracao = cenario == "calibracao"
+    calibracao = cenario.startswith("calibracao")
 
     grafico_cenario(app, cenario, serie_k6(dur, fal), col, pasta / f"{app}-{cenario}.png",
                     faixas=not calibracao)
@@ -190,7 +190,7 @@ def main():
         if len(sys.argv) != 5:
             sys.exit("Na calibração, informe o CAL_MAX usado no k6, ex.: ... calibracao 150")
         degraus = resumo_degraus(app, float(sys.argv[4]), dur, fal, col)
-        degraus.to_csv(pasta / f"{app}-calibracao.degraus.csv", index=False)
+        degraus.to_csv(pasta / f"{app}-{cenario}.degraus.csv", index=False)
         print(degraus.to_string(index=False))
         return
 
