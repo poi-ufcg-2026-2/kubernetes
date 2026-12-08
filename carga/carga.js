@@ -23,6 +23,10 @@
 import http from 'k6/http';
 import { check } from 'k6';
 
+const IMG = __ENV.APP === 'cpu-bound'
+  ? open('./lena-borrada-128.jpg', 'b')
+  : null;
+
 const PRESETS = {
   'memory-bound': [
     // Mistura de buscas pesadas (OR, termos frequentes), médias e leves sobre o
@@ -38,8 +42,13 @@ const PRESETS = {
     { method: 'GET', path: '/search?q=ducica&mode=and&limit=10' },
   ],
   'cpu-bound': [
-    // TODO (Rayanne): trocar pela rota e corpo reais da aplicação.
-    { method: 'GET', path: '/health' },
+    // Restauração de imagem pelo algoritmo Richardson-Lucy.
+    {
+      method: 'POST',
+      path: '/restore',
+      body: IMG,
+      headers: { 'Content-Type': 'image/jpeg' },
+    },
   ],
   'io-bound': [
     // TODO (Márcia): trocar pela rota e corpo reais da aplicação.
