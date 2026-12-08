@@ -5,6 +5,10 @@ Uso:
   python3 graficos.py <pasta_resultados> <app> <cenario>
   ex.: python3 scripts/graficos.py resultados memory-bound hpa-a
 
+Calibração (informe o mesmo CAL_MAX usado no k6):
+  python3 scripts/graficos.py resultados memory-bound calibracao 150
+  Gera o gráfico e <pasta>/<app>-calibracao.degraus.csv (um resumo por degrau de 1 min).
+
 Lê:
   <pasta>/<app>-<cenario>.k6.csv      (saída --out csv do k6)
   <pasta>/<app>-<cenario>.coleta.csv  (saída de coletar-metricas.sh)
@@ -56,6 +60,32 @@ def ler_coleta(caminho, t0):
     return c[(c.t >= 0) & (c.t <= FASES[-1][2] + 60)]
 
 
+def num(x, casas=1):
+    """Arredonda, devolvendo vazio quando não há dados (NaN)."""
+    return None if pd.isna(x) else round(float(x), casas)
+
+
+def resumo_degraus(app, cal_max, dur, fal, col):
+    """Calibração: degraus de 60 s (10 s de rampa + 50 s de patamar); usa só os patamares."""
+    linhas = []
+    for i in range(1, 11):
+        ini, fim = 60 * (i - 1) + 10, 60 * i
+        d = dur[(dur.t >= ini) & (dur.t < fim)].metric_value
+        f = fal[(fal.t >= ini) & (fal.t < fim)].metric_value
+        c = col[(col.t >= ini) & (col.t < fim)]
+        linhas.append({
+            "app": app, "degrau": i,
+            "taxa_oferecida_rps": round(cal_max * i / 10),
+            "vazao_rps": num(len(d) / (fim - ini)),
+            "lat_p50_ms": num(d.quantile(0.5)),
+            "lat_p95_ms": num(d.quantile(0.95)),
+            "erro_pct": num(f.mean() * 100, 2),
+            "cpu_m_media": num(c.cpu_m.mean(), 0),
+            "mem_mi_media": num(c.mem_mi.mean(), 0),
+        })
+    return pd.DataFrame(linhas)
+
+
 def resumo_fases(app, cenario, dur, fal, col):
     linhas = []
     for nome, ini, fim in FASES:
@@ -64,15 +94,15 @@ def resumo_fases(app, cenario, dur, fal, col):
         c = col[(col.t >= ini) & (col.t < fim)]
         linhas.append({
             "app": app, "cenario": cenario, "fase": nome,
-            "vazao_rps": round(len(d) / (fim - ini), 1),
-            "lat_media_ms": round(d.mean(), 1),
-            "lat_p95_ms": round(d.quantile(0.95), 1),
-            "lat_p99_ms": round(d.quantile(0.99), 1),
-            "erro_pct": round(f.mean() * 100, 2),
-            "replicas_media": round(c.replicas_prontas.mean(), 2),
+            "vazao_rps": num(len(d) / (fim - ini)),
+            "lat_media_ms": num(d.mean()),
+            "lat_p95_ms": num(d.quantile(0.95)),
+            "lat_p99_ms": num(d.quantile(0.99)),
+            "erro_pct": num(f.mean() * 100, 2),
+            "replicas_media": num(c.replicas_prontas.mean(), 2),
             "replicas_max": int(c.replicas_prontas.max()) if len(c) else None,
-            "cpu_m_media": round(c.cpu_m.mean()),
-            "mem_mi_media": round(c.mem_mi.mean()),
+            "cpu_m_media": num(c.cpu_m.mean(), 0),
+            "mem_mi_media": num(c.mem_mi.mean(), 0),
             "cpu_request_fim": c.cpu_request.iloc[-1] if len(c) else None,
             "mem_request_fim": c.mem_request.iloc[-1] if len(c) else None,
         })
@@ -93,7 +123,7 @@ def estilo(ax, titulo, unidade, faixas=True):
         ax.axvspan(ini / 60, fim / 60, color="#f2f2f2", zorder=0)
 
 
-def grafico_cenario(app, cenario, s, col, saida):
+def grafico_cenario(app, cenario, s, col, saida, faixas=True):
     paineis = [
         ("Vazão atendida", "req/s", s.index, s.rps),
         ("Latência p95", "ms", s.index, s.p95),
@@ -104,15 +134,17 @@ def grafico_cenario(app, cenario, s, col, saida):
     ]
     fig, axs = plt.subplots(3, 2, figsize=(11, 8), sharex=True)
     for ax, (titulo, unidade, x, y) in zip(axs.flat, paineis):
-        estilo(ax, titulo, unidade)
+        estilo(ax, titulo, unidade, faixas)
         if titulo == "Réplicas prontas":
             ax.step(x / 60, y, where="post", color=AZUL, linewidth=2)
             ax.yaxis.get_major_locator().set_params(integer=True)
         else:
             ax.plot(x / 60, y, color=AZUL, linewidth=2)
         ax.set_ylim(bottom=0)
+    legenda = ("faixas cinza: patamares baixa, média, alta, volta" if faixas
+               else "degraus de 1 min, de CAL_MAX/10 até CAL_MAX")
     for ax in axs[-1]:
-        ax.set_xlabel("tempo (min)  —  faixas cinza: patamares baixa, média, alta, volta", color=TEXTO2, fontsize=8)
+        ax.set_xlabel(f"tempo (min)  —  {legenda}", color=TEXTO2, fontsize=8)
     fig.suptitle(f"{app} — {cenario}", x=0.01, ha="left", fontsize=12, color=TEXTO)
     fig.tight_layout()
     fig.savefig(saida, dpi=150)
@@ -144,13 +176,23 @@ def grafico_comparacao(resumo, app, saida):
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     pasta, app, cenario = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
     t0, dur, fal = ler_k6(pasta / f"{app}-{cenario}.k6.csv")
     col = ler_coleta(pasta / f"{app}-{cenario}.coleta.csv", t0)
+    calibracao = cenario == "calibracao"
 
-    grafico_cenario(app, cenario, serie_k6(dur, fal), col, pasta / f"{app}-{cenario}.png")
+    grafico_cenario(app, cenario, serie_k6(dur, fal), col, pasta / f"{app}-{cenario}.png",
+                    faixas=not calibracao)
+
+    if calibracao:
+        if len(sys.argv) != 5:
+            sys.exit("Na calibração, informe o CAL_MAX usado no k6, ex.: ... calibracao 150")
+        degraus = resumo_degraus(app, float(sys.argv[4]), dur, fal, col)
+        degraus.to_csv(pasta / f"{app}-calibracao.degraus.csv", index=False)
+        print(degraus.to_string(index=False))
+        return
 
     novo = resumo_fases(app, cenario, dur, fal, col)
     arq = pasta / "resumo.csv"
