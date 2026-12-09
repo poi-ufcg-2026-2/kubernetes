@@ -51,8 +51,17 @@ const PRESETS = {
     },
   ],
   'io-bound': [
-    // TODO (Márcia): trocar pela rota e corpo reais da aplicação.
-    { method: 'GET', path: '/health' },
+    // Mistura de leitura (com e sem cache) e escrita com fsync.
+    // Pesos pela repetição: 4 leituras sem cache, 2 com cache, 3 escritas.
+    { method: 'GET', path: '/sum?files=2&nocache=true' },
+    { method: 'GET', path: '/sum?files=2&nocache=true' },
+    { method: 'GET', path: '/sum?files=3&nocache=true' },
+    { method: 'GET', path: '/sum?files=3&nocache=true' },
+    { method: 'GET', path: '/sum?files=3' },
+    { method: 'GET', path: '/sum?files=5' },
+    { method: 'POST', path: '/write?size_kb=1024' },
+    { method: 'POST', path: '/write?size_kb=1024' },
+    { method: 'POST', path: '/write?size_kb=2048' },
   ],
 };
 
